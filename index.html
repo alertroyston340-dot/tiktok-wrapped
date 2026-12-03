@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TikTok Wrapped</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bk:#010101;--gr:#121212;--cy:#25F4EE;--pk:#FE2C55;--wh:#FFFFFF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#050505;color:var(--wh);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:24px 0 40px;overflow-y:auto;overflow-x:hidden}
+button,.btn{font:inherit;cursor:pointer;border:2px solid var(--cy);background:rgba(0,0,0,.5);color:var(--wh);padding:10px 16px;border-radius:999px;font-weight:700;transition:transform .12s}
+button:active{transform:scale(.9)}
+.hot{background:var(--pk)!important;border-color:var(--pk)!important}
+input,textarea{font:inherit;background:var(--gr);color:var(--wh);border:1px solid #333;border-radius:10px;padding:10px;width:100%;margin:4px 0 12px}
+.lbl{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#aaa}
+.err{color:var(--pk);font-size:13px;min-height:18px}
+#onb{width:min(360px,94vw);padding:20px;position:relative;z-index:2}
+#onb h1{font-size:30px;margin:0 0 8px;text-shadow:-2px 0 var(--cy),2px 0 var(--pk)}
+.drop{border:2px dashed var(--cy);border-radius:16px;padding:26px;text-align:center;margin:12px 0;color:#ccc}
+.drop.on{background:#0a2a2a}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#app{display:none;flex-direction:column;align-items:center;gap:12px}
+/* phone card */
+#phone{position:relative;width:min(340px,90vw);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:var(--bk);border:1px solid #222}
+.ribbon{position:absolute;inset:-10%;width:120%;height:120%;opacity:.75;animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(-4%,-2%) rotate(-3deg)}to{transform:translate(4%,3%) rotate(3deg)}}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(37,244,238,.35) 1px,transparent 1.5px);background-size:9px 9px;opacity:.35;z-index:1}
+.vignette{position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,1,1,.35),rgba(1,1,1,.92) 80%);z-index:1}
+.status{position:absolute;top:10px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:13px;font-weight:600;z-index:7}
+.hdr{position:absolute;top:34px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:18px;z-index:7}
+#stage{position:absolute;inset:0;z-index:3}
+.slide{position:absolute;inset:0;padding:74px 50px 88px 22px;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.slide.on{display:flex;animation:up .5s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.ttl{font-size:40px;font-weight:900;line-height:.95;text-transform:uppercase;text-shadow:-3px 0 var(--cy),3px 0 var(--pk);animation:glitch 3s infinite}
+@keyframes glitch{0%,88%,100%{transform:none}90%{transform:translateX(-3px)}92%{transform:translateX(3px)}94%{transform:none}}
+.h2{font-size:22px;font-weight:900;text-transform:uppercase;margin:4px 0 8px}
+.big{font-size:56px;font-weight:900;line-height:1;text-shadow:-3px 0 var(--cy),3px 0 var(--pk);margin:6px 0}
+.badge{border:2px solid var(--pk);border-radius:8px;padding:4px 10px;font-weight:800;margin:8px 0;background:rgba(254,44,85,.25);font-size:13px}
+.neon{border:2px solid var(--pk);border-radius:12px;padding:10px 14px;margin:8px 0;box-shadow:0 0 14px rgba(254,44,85,.6),inset 0 0 10px rgba(254,44,85,.3);font-weight:700;width:100%}
+.sq{transition:transform .15s cubic-bezier(.3,1.6,.5,1)}
+.sq:active{transform:scale(.88)}
+.art{width:160px;height:160px;border-radius:14px;background:linear-gradient(135deg,var(--pk),#000 45%,var(--cy));box-shadow:-4px 0 var(--cy),4px 0 var(--pk);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;text-transform:uppercase;padding:10px;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(-2deg)}}
+.wave{display:flex;gap:3px;align-items:flex-end;height:44px;justify-content:center;margin:10px 0}
+.wave i{width:5px;background:linear-gradient(var(--cy),var(--pk));border-radius:3px;animation:eq 1s infinite ease-in-out}
+@keyframes eq{0%,100%{height:15%}50%{height:100%}}
+.list{width:100%;text-align:left}
+.list div{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222;padding:9px 2px;font-size:15px}
+.sbar{border:2px solid var(--cy);border-radius:999px;padding:9px 14px;margin:6px 0;width:100%;text-align:left;box-shadow:0 0 10px rgba(37,244,238,.5);animation:up .6s both}
+.mpanel{width:100%;height:88px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;margin:6px 0;cursor:pointer;color:#fff;border:none}
+.mpanel b{font-size:26px;font-weight:900;text-transform:uppercase;text-shadow:-2px 0 var(--cy),2px 0 var(--pk)}
+.mpanel .ic{font-size:32px}
+.mpanel.epic{background:linear-gradient(90deg,#5b1cc5,#1b0a3d)}.mpanel.chill{background:linear-gradient(90deg,#5aa9e6,#1b3a5a)}.mpanel.hyped{background:linear-gradient(90deg,#ff7a1a,#c42b00)}
+.mpanel.sel{outline:3px solid #fff}
+.pack{position:relative;width:220px;height:240px;margin:8px auto;cursor:pointer}
+.pc{position:absolute;left:40px;top:10px;width:140px;height:200px;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.pack.open .pc:nth-child(1){transform:translate(-80px,10px) rotate(-12deg)}
+.pack.open .pc:nth-child(2){transform:translate(-40px,0) rotate(-6deg)}
+.pack.open .pc:nth-child(3){transform:translate(0,-8px)}
+.pack.open .pc:nth-child(4){transform:translate(40px,0) rotate(6deg)}
+.pack.open .pc:nth-child(5){transform:translate(80px,10px) rotate(12deg)}
+.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s}
+.inner.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;border:2px solid var(--cy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;box-shadow:-3px 0 var(--cy),3px 0 var(--pk)}
+.back{background:linear-gradient(135deg,var(--pk),#111 50%,var(--cy));font-weight:900;font-size:20px}
+.front{background:#0b0b0b;transform:rotateY(180deg);font-size:13px}
+.av{width:62px;height:62px;border-radius:50%;background:linear-gradient(var(--cy),var(--pk)) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#000;font-weight:900;font-size:21px}
+.addp{font-size:11px;border:1px solid var(--cy);border-radius:999px;padding:3px 8px;cursor:pointer;margin-top:4px}
+.burst{position:absolute;left:50%;top:-6px;font-size:22px;pointer-events:none;animation:rise .8s forwards}
+@keyframes rise{to{transform:translate(-50%,-50px);opacity:0}}
+/* TikTok chrome */
+.rail{position:absolute;right:8px;bottom:40px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:12px;font-size:11px;font-weight:700}
+.rail .ci{width:32px;height:32px;display:flex;align-items:center;justify-content:center}
+.disc{width:36px;height:36px;border-radius:50%;background:conic-gradient(#222,#444,#222,#444);border:6px solid #111;animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wpill{position:absolute;left:50%;transform:translateX(-50%);bottom:76px;z-index:6;background:var(--pk);color:#fff;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:800}
+.tt{position:absolute;bottom:0;left:0;right:0;height:64px;display:flex;justify-content:space-around;align-items:center;background:rgba(0,0,0,.85);z-index:6;font-size:11px;color:#bbb}
+.tt .plus{background:linear-gradient(90deg,var(--cy) 45%,var(--pk) 55%);width:44px;height:28px;border-radius:9px;color:#000;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
+.tap{position:absolute;top:0;bottom:70px;width:5%;z-index:8;cursor:pointer}
+#dots{display:flex;gap:6px;justify-content:center;margin-top:4px}
+#dots i{width:7px;height:7px;border-radius:50%;background:#444}
+#dots i.cur{background:var(--cy)}
+#ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#ifr{position:absolute;width:110px;height:62px;right:10px;top:10px;border:0;border-radius:10px;z-index:9;box-shadow:0 0 10px rgba(37,244,238,.6)}
+#photo{display:none}
+</style>
+</head>
+<body>
+
+<div id="onb">
+  <h1>TikTok Wrapped</h1>
+  <div id="s1">
+    <p class="lbl">Step 1 of 2: About you</p>
+    <label class="lbl">Display name *</label><input id="nm" placeholder="e.g. Alex">
+    
+    
+    <label class="lbl">Real age (optional, for the guess reveal)</label><input id="ag" type="number" min="5" max="100">
+    <label class="lbl">Country (optional)</label><input id="ct" placeholder="e.g. Canada">
+    <div class="err" id="e1"></div>
+    <div class="row"><button class="hot" id="next">Next</button></div>
+  </div>
+  <div id="s2" hidden>
+    <p class="lbl">Step 2 of 2: Upload your data</p>
+    <div class="drop" id="drop">Drag user_data.json or the TikTok .zip here<br><br><button id="pick">Choose file</button><input type="file" id="file" accept=".json,.zip" hidden></div>
+    <div class="err" id="e2"></div>
+    <p class="lbl">Read 100% in your browser. Nothing is uploaded.</p>
+    <div class="row"><button id="demo">Load Demo Data</button></div>
+  </div>
+</div>
+
+<div id="app">
+  <div id="phone">
+    <svg class="ribbon" viewBox="0 0 340 604" preserveAspectRatio="none">
+      <defs><linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#FE2C55"/><stop offset="1" stop-color="#25F4EE"/></linearGradient></defs>
+      <path d="M-20 120 C120 40,200 260,380 150 S340 420,400 520" fill="none" stroke="url(#gr)" stroke-width="28" filter="blur(7px)"/>
+      <path d="M-20 300 C100 220,240 480,380 340" fill="none" stroke="#25F4EE" stroke-width="10" opacity=".8"/>
+      <path d="M-20 520 C120 440,220 640,380 560" fill="none" stroke="#FE2C55" stroke-width="14" opacity=".9"/>
+      <path d="M-20 60 C150 0,220 180,380 90" fill="none" stroke="#25F4EE" stroke-width="4" opacity=".7"/>
+    </svg>
+    <div class="dots"></div><div class="vignette"></div>
+    <div id="stage"></div>
+    <div class="rail" id="rail"></div>
+    <div class="tap" style="left:0" id="prev"></div>
+    <div class="tap" style="right:0" id="nxt"></div>
+    <iframe id="ifr" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </div>
+  <div id="dots"></div>
+  <div id="ctrl">
+    <button id="prevB">‹ Back</button>
+    <button id="nxtB">Next ›</button>
+    <button id="pngBtn">Download Slide as PNG</button>
+    <button id="zipBtn">Download All (.ZIP)</button>
+  </div>
+  <div class="err" id="st"></div>
+</div>
+<input type="file" id="photo" accept="image/*">
+
+<script>
+window.addEventListener('error',e=>{const x=document.getElementById('e1');if(x)x.textContent='Script error: '+e.message});
+(function(){
+const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+const KEYS=['watch','like','fav','repost','search','comment','post','follow'];
+let SLIDES=[],cur=0,INFO={},PENDING=null;
+const ANTHEM_URL='https://www.youtube.com/watch?v=4bOENN47czc';
+
+// ---------- Parsing: dated records under any key path ----------
+function handle(l){const m=String(l||'').match(/@([^/?#]+)/);return m?m[1]:''}
+function emptyB(){const B={};KEYS.forEach(k=>B[k]=[]);return B}
+function classify(x,p,B){
+  const d=new Date(String(x.Date??x.date).replace(' ','T'));if(isNaN(d))return;
+  const r={d,link:x.Link||x.link||'',term:x.Term||x.SearchTerm||'',text:x.Comment||x.Text||x.Desc||x.Description||''};
+  const q=p.toLowerCase();
+  const b=/follow/.test(q)?'follow':/search/.test(q)?'search':/comment/.test(q)?'comment':/repost|share/.test(q)?'repost':/favorite/.test(q)?'fav':/like/.test(q)?'like':/browsing|watch/.test(q)?'watch':/post/.test(q)?'post':null;
+  if(b)B[b].push(r);
+}
+function walk(o,p,B){
+  if(Array.isArray(o))o.forEach(x=>{if(x&&typeof x==='object'){if(x.Date||x.date)classify(x,p,B);else walk(x,p,B)}});
+  else if(o&&typeof o==='object')for(const k in o)walk(o[k],p+'/'+k,B);
+}
+async function parseFile(f){
+  let text;
+  if(/\.zip$/i.test(f.name)){
+    const z=await JSZip.loadAsync(f);
+    const e=Object.values(z.files).find(x=>/user_data\.json$/i.test(x.name));
+    if(!e)throw new Error('user_data.json not found in the zip');
+    text=await e.async('string');
+  }else text=await f.text();
+  const B=emptyB();walk(JSON.parse(text),'',B);return B;
+}
+
+// ---------- Demo data ----------
+function demo(){
+  let s=42;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  const H=['@dancequeen','@cookwithnia','@techbro_ja','@memelord99','@gamer_kai','@finance_fred','@petsofmilo','@comedy.ash','@bakerbee','@lofi.anna'];
+  const CAP=['midnight drive edit #fyp','pc gaming setup #pcgaming #gamer','toddler mom life #parenting','school exam week #student','mortgage tips #career','lofi study music #studytok','throwback 2010 songs #nostalgia','comedy skit #funny #memes'];
+  const url=h=>`https://www.tiktok.com/@${h.slice(1)}/video/${7e18+Math.floor(rnd()*1e18)}`;
+  const T0=Date.parse('2026-01-01T18:00'),T1=Date.now(),t=()=>new Date(T0+rnd()*(T1-T0));
+  const B=emptyB();
+  for(let i=0;i<420;i++){const tt=i<60?Date.parse('2026-06-14T20:00')+i*40000:T0+rnd()*(T1-T0);B.watch.push({d:new Date(tt),link:url(H[Math.floor(rnd()*H.length)]),text:CAP[Math.floor(rnd()*CAP.length)]})}
+  for(let i=0;i<120;i++)B.like.push({d:t(),link:url(H[Math.floor(rnd()*H.length)])});
+  for(let i=0;i<20;i++)B.fav.push({d:t(),link:url(H[Math.floor(rnd()*H.length)])});
+  for(let i=0;i<30;i++)B.repost.push({d:t(),link:url(H[i%3])});
+  for(let i=0;i<90;i++)B.follow.push({d:t()});
+  for(let i=0;i<6;i++)B.post.push({d:t(),link:url(H[0]),text:'my dance video #fyp'});
+  const TERMS=['midnight drive','lofi beats','how to study','neon lights','epic battle music'];
+  for(let i=0;i<6;i++)B.search.push({d:new Date(Date.parse('2026-06-14T21:00')+i*3600e3),term:'lofi beats'});
+  for(let i=0;i<70;i++)B.search.push({d:t(),term:TERMS[Math.floor(rnd()*TERMS.length)]});
+  const CM=['this anthem 😭🔥','chill vibes 😌','epic 💀⚡','midnight drive is my song 🎶','hyped!! 🔥🔥'];
+  for(let i=0;i<40;i++)B.comment.push({d:t(),text:CM[Math.floor(rnd()*CM.length)]});
+  return B;
+}
+
+// ---------- Analysis ----------
+const top=(o,n=5)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n);
+const count=(c,w)=>w?c.split(w).length-1:0;
+const INIT=h=>(h||'?').replace(/[^a-z0-9]/gi,'').slice(0,2).toUpperCase();
+function compute(B,I){
+  const all=KEYS.flatMap(k=>B[k]);
+  const sorted=B.watch.slice().sort((a,b)=>a.d-b.d);
+  const now=new Date();
+  const first=all.length?all.reduce((m,r)=>r.d<m?r.d:m,now):now;
+  const ses=[];let c=null;
+  sorted.forEach(r=>{if(!c||r.d-c.e>18e5){c={s:r.d,e:r.d,n:0};ses.push(c)}c.e=r.d;c.n++});
+  const hrs=ses.reduce((a,s)=>a+(s.e-s.s)+15000,0)/36e5;
+  const binge=ses.reduce((b,s)=>s.n>b.n?s:b,{n:0,s:now,e:now});
+  const hc=Array(24).fill(0);sorted.forEach(r=>hc[r.d.getHours()]++);
+  const peak=hc.indexOf(Math.max(...hc));
+  const cre={};all.forEach(r=>{const h=handle(r.link);if(h)cre[h]=(cre[h]||0)+1});
+  const topC=top(cre,5);while(topC.length<5)topC.push(['—',0]);
+  const ratio=B.watch.length?B.like.length/B.watch.length:0;
+  const serial=ratio>=0.2;
+  const terms=top(B.search.reduce((o,r)=>(o[r.term]=(o[r.term]||0)+1,o),{}),5);
+  const ss=B.search.slice().sort((a,b)=>a.d-b.d);let run={t:'',n:0},cr={t:'',n:0};
+  ss.forEach(r=>{cr=cr.t===r.term?{t:r.term,n:cr.n+1}:{t:r.term,n:1};if(cr.n>run.n)run=cr});
+  const ctext=B.comment.map(r=>r.text).join(' ');
+  const emo=top((ctext.match(/\p{Extended_Pictographic}/gu)||[]).reduce((o,e)=>(o[e]=(o[e]||0)+1,o),{}),5);
+  const corpus=(all.map(r=>r.text).join(' ')+' '+B.search.map(r=>r.term).join(' ')+' '+ctext).toLowerCase();
+  const [anthT,anthA]=(I.songs||'Your anthem').split(' - ').map(s=>(s||'').trim());
+  const anthem={title:anthT||'Your anthem',artist:anthA||''};
+  const mentions=count(corpus,anthem.title.toLowerCase());
+  const MOOD={epic:['epic','battle','war','action','intense'],chill:['chill','lofi','relax','calm','study'],hyped:['hype','party','dance','lit','fyp']};
+  const mS=Object.fromEntries(Object.entries(MOOD).map(([k,v])=>[k,v.reduce((a,w)=>a+count(corpus,w),0)]));
+  const mTot=Object.values(mS).reduce((a,b)=>a+b,0);
+  const mp=k=>mTot?Math.round(mS[k]/mTot*100):Math.round(100/3);
+  const mood=mTot?top(mS,1)[0][0]:['epic','chill','hyped'][Math.floor(hrs)%3];
+  const AG={teen:['school','exam','homework','class','prom','student'],young:['college','uni','gaming','meme','memes','fyp'],career:['career','mortgage','job','boss','salary','retire','wedding'],parent:['toddler','parenting','mom','dad','kids'],nostal:['throwback','nostalgia','2010','y2k','90s','2000s']};
+  const sc=a=>a.reduce((x,w)=>x+count(corpus,w),0);
+  const teen=sc(AG.teen),young=sc(AG.young),older=sc(AG.career)+sc(AG.parent),nos=sc(AG.nostal);
+  const guessAge=teen>=young&&teen>=older&&teen>0?'14–18':young>=older&&young>0?'19–24':nos>=older&&nos>0?'30–40 (millennial)':older>0?'28–40':'18–24 (best guess, few clues)';
+  const clueWords=[...AG.teen,...AG.young,...AG.career,...AG.parent,...AG.nostal].map(w=>[w,count(corpus,w)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const CO={Guyana:['guyana'],Nigeria:['nigeria','jollof'],India:['india'],Philippines:['philippines'],'United Kingdom':['london',' uk'],'United States':['usa',' america']};
+  const cs=top(Object.fromEntries(Object.entries(CO).map(([k,v])=>[k,v.reduce((a,w)=>a+count(corpus,w),0)])),1)[0];
+  const guessCountry=cs&&cs[1]>0?cs[0]:'Not enough regional clues';
+  const night=peak>=22||peak<5;
+  const pers=[['Night Owl DJ','🦉'],['Morning Mixer','🐦'],['Serial Liker','💖'],['Quiet Listener','🎧'],['Dance Captain','💃'],['Lofi Dreamer','🌙'],['Rabbit Hole Diver','🕳️'],['Chart Topper','👑']];
+  const pi=(night?1:0)+(serial?2:0)+(['epic','hyped'].includes(mood)?4:0);
+  const persona=pers[pi];
+  const fh=Math.round(hrs),fd=Math.floor(hrs/24),fmin=Math.round((hrs%1)*60);
+  const name=E(I.name||'You');
+  const fMon=top(B.follow.reduce((o,r)=>{const k=r.d.toLocaleString('en',{month:'short',year:'numeric'});o[k]=(o[k]||0)+1;return o},{}),1)[0]||['—',0];
+  const postTop=B.post[0];
+  const clock=hc.map((v,h)=>{const a=h/24*2*Math.PI-Math.PI/2,r0=52,r=r0+(v/Math.max(...hc,1))*62;return `<line x1="${100+r0*Math.cos(a)}" y1="${100+r0*Math.sin(a)}" x2="${100+r*Math.cos(a)}" y2="${100+r*Math.sin(a)}" stroke="${h>=22||h<5?'#FE2C55':'#25F4EE'}" stroke-width="5" stroke-linecap="round"/>`}).join('');
+  const creatorCards=topC.map(([h,n],i)=>`<div class="pc" data-act="flip" style="z-index:${5-i}"><div class="inner"><div class="face back">TAP</div><div class="face front"><div class="av" data-av="${E(h)}">${E(INIT(h))}</div><b>#${i+1} @${E(h)}</b><small>${n} interactions</small><span class="addp" data-add="${E(h)}">📷 add photo</span></div></div></div>`).join('');
+  const S=[];
+  S.push(`<div class="ttl">${name}’s<br>TikTok<br>Wrapped</div><p class="lbl" style="margin-top:14px">Tap right to start</p>`);
+  S.push(`<div class="lbl">Your anthem</div><div class="art">${E(anthem.title)}</div><div class="wave">${Array(22).fill(0).map((_,i)=>`<i style="animation-delay:${i*0.06}s"></i>`).join('')}</div><div class="neon">${E(anthem.title)}<br><small>${E(anthem.artist)}</small></div><p><b class="big" style="font-size:28px" data-n="${mentions}">0</b> mentions in your searches & comments</p><button class="hot sq" data-act="audio" id="sndBtn">▶ Play anthem</button>`);
+  S.push(`<div class="lbl">Total time on TikTok</div><div class="big" data-n="${fh}">0</div><div class="h2">hours</div><p>That's <b>${fd} days</b> and <b>${fmin} minutes</b> of scrolling.</p><p class="lbl">Since ${first.toDateString()}</p>`);
+  S.push(`<div class="lbl">Videos scrolled</div><div class="big" data-n="${sorted.length}">0</div><div class="h2">videos watched</div><p>Your thumb traveled about <b>${(sorted.length*0.3/1000).toFixed(2)} km</b>.</p>`);
+  S.push(`<div class="lbl">Longest binge</div><div class="big" data-n="${binge.n}">0</div><div class="h2">videos in one session</div><p>${binge.s.toDateString()}</p>`);
+  S.push(`<div class="lbl">Peak scroll clock</div><svg viewBox="0 0 200 200" width="190" style="margin:auto">${clock}</svg><div class="badge">${night?'NIGHT OWL 🦉':peak<9?'EARLY BIRD 🐦':'DAYTIME SCROLLER ☀️'}</div><p class="lbl">Peak hour ${peak}:00</p>`);
+  S.push(`<div class="lbl">Pick a mode</div><div class="h2">What was your vibe?</div><button class="mpanel epic sq" data-act="mood" data-p="${mp('epic')}" data-t="Battles, action, intensity"><b>Epic</b><span class="ic">⚡</span></button><button class="mpanel chill sq" data-act="mood" data-p="${mp('chill')}" data-t="Lofi, study, calm edits"><b>Chill</b><span class="ic">🌙</span></button><button class="mpanel hyped sq" data-act="mood" data-p="${mp('hyped')}" data-t="Dance, party, fyp energy"><b>Hyped</b><span class="ic">🔥</span></button><div id="moodOut" class="lbl">Tap a mode</div>`);
+  S.push(`<div class="lbl">Your top 5 creators</div><div class="h2">Open the pack</div><div class="pack" data-act="pack" id="pack">${creatorCards}</div><p class="lbl">Tap the pack, then tap a card to flip it</p>`);
+  S.push(`<div class="lbl">Like-to-watch ratio</div><div class="big" data-n="${Math.round(ratio*100)}">0</div><div class="h2">% of views liked</div><div class="badge">${serial?'SERIAL LIKER ❤️':'SILENT OBSERVER 👀'}</div><button class="hot sq" data-act="heart">❤️ Tap to like</button><p id="hearts" class="lbl">0 hearts from you</p>`);
+  S.push(`<div class="lbl">Your posts</div><div class="big" data-n="${B.post.length}">0</div><div class="h2">videos uploaded</div>${postTop?`<div class="neon">@${E(handle(postTop.link)||'you')}<br><small>${E(postTop.text||'Your top post')}</small></div>`:'<p>No uploads found in this file.</p>'}`);
+  S.push(`<div class="lbl">Followers gained</div><div class="big" data-n="${B.follow.length}">0</div><div class="h2">new followers</div><div class="neon">Biggest month: ${E(fMon[0])} (+${fMon[1]})</div>`);
+  S.push(`<div class="lbl">Saved, shared & liked</div><div class="list"><div><span>Favorite videos</span><b>${B.fav.length}</b></div><div><span>Reposts</span><b>${B.repost.length}</b></div><div><span>Likes given</span><b>${B.like.length}</b></div><div><span>Comments posted</span><b>${B.comment.length}</b></div></div>`);
+  S.push(`<div class="lbl">Search history exposed</div>${terms.map(([t,n],i)=>`<div class="sbar" style="animation-delay:${i*0.15}s">🔍 ${E(t)} <span style="color:var(--pk)">×${n}</span></div>`).join('')||'<p>No searches found</p>'}`);
+  S.push(`<div class="lbl">The rabbit hole</div><div class="h2" style="font-size:26px">${E(run.t||'—')}</div><p>Searched <b>${run.n}</b> times in a row</p><p class="lbl" style="margin-top:12px">Comment energy: ${B.comment.length} comments · ${emo.map(e=>E(e[0])).join(' ')||'—'}</p>`);
+  S.push(`<div class="lbl">Algorithm guess</div><div class="h2" style="font-size:20px">Age: ${E(guessAge)}</div><p class="lbl">Clues: ${clueWords.map(([w,n])=>`${E(w)} ×${n}`).join(' · ')||'none yet'}</p><div class="neon">Guessed: ${E(guessAge)}<br>Your real age: ${E(I.age||'not given')}</div><div class="h2" style="font-size:18px">Country: ${E(guessCountry)}</div><p>You said: ${E(I.country||'not given')}</p>`);
+  S.push(`<div class="lbl">Your For You persona</div><div style="font-size:52px">${persona[1]}</div><div class="h2" style="font-size:20px">${persona[0]}</div><div class="neon" style="font-size:14px">${name}<br>${fh} hrs · ${E(anthem.title)}<br>Top creator: @${E(topC[0][0])}<br>Vibe: ${mood.toUpperCase()}</div>`);
+  const RAIL={likes:B.like.length,comments:B.comment.length,saves:B.fav.length,shares:B.repost.length};
+  return {S,RAIL};
+}
+
+// ---------- Rendering & navigation (one slide at a time) ----------
+const ICON={
+ heart:'<svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7-4.5-9.5-9C.8 9 2.3 5 6 5c2.2 0 3.6 1.3 4.5 2.6C11.4 6.3 12.8 5 15 5c3.7 0 5.2 4 3.5 7C19 16.5 12 21 12 21z"/></svg>',
+ comment:'<svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M4 4h16v12H8l-4 4z"/></svg>',
+ save:'<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+ share:'<svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M14 4l7 7-7 7v-4c-5 0-8 1-10 5 1-6 4-10 10-10z"/></svg>'};
+function show(i){
+  cur=Math.max(0,Math.min(SLIDES.length-1,i));
+  document.querySelectorAll('.slide').forEach((s,j)=>s.classList.toggle('on',j===cur));
+  document.querySelectorAll('#dots i').forEach((d,j)=>d.classList.toggle('cur',j===cur));
+  document.querySelectorAll('.slide.on [data-n]').forEach(el=>{const to=+el.dataset.n,t0=performance.now();
+    const step=t=>{const p=Math.min(1,(t-t0)/1200);el.textContent=Math.round(to*p);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+}
+function buildUI(res){
+  SLIDES=res.S;
+  $('stage').innerHTML=SLIDES.map(h=>`<div class="slide">${h}</div>`).join('');
+  const r=res.RAIL;
+  $('rail').innerHTML=`<div class="ci">${ICON.heart}</div><div>${r.likes}</div><div class="ci">${ICON.comment}</div><div>${r.comments}</div><div class="ci">${ICON.save}</div><div>${r.saves}</div><div class="ci">${ICON.share}</div><div>${r.shares}</div><div class="disc"></div>`;
+  $('dots').innerHTML=SLIDES.map(()=>'<i></i>').join('');
+  $('onb').style.display='none';$('app').style.display='flex';show(0);
+  $('ifr').src='https://www.youtube-nocookie.com/embed/4bOENN47czc?start=52&playsinline=1';
+}
+$('prev').onclick=$('prevB').onclick=()=>show(cur-1);
+$('nxt').onclick=$('nxtB').onclick=()=>show(cur+1);
+
+document.addEventListener('keydown',e=>{if(!SLIDES.length)return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+let tx=null;
+$('phone').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('phone').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50)show(cur+(dx<0?1:-1))});
+
+// ---------- Interactions ----------
+$('stage').addEventListener('click',e=>{
+  if(e.target.closest('.addp')){PENDING=e.target.closest('.addp').dataset.add;$('photo').click();return}
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.dataset.act;
+  if(a==='pack'){t.classList.add('open')}
+  if(a==='flip'){const pk=t.closest('.pack');if(!pk.classList.contains('open')){pk.classList.add('open');return}t.querySelector('.inner').classList.toggle('flip')}
+  if(a==='mood'){document.querySelectorAll('.mpanel').forEach(m=>m.classList.remove('sel'));t.classList.add('sel');
+    $('moodOut').innerHTML=`<div class="neon"><span class="big" style="font-size:44px">${t.dataset.p}%</span><br>${t.querySelector('b').textContent} · ${t.dataset.t}</div>`}
+  if(a==='heart'){const n=$('hearts');const k=(parseInt(n.dataset.k||'0')+1);n.dataset.k=k;n.textContent=k+' hearts from you';
+    const b=document.createElement('span');b.className='burst';b.textContent='❤️';t.parentElement.appendChild(b);setTimeout(()=>b.remove(),800)}
+  if(a==='audio'){playAnthem(t)}
+});
+$('photo').onchange=e=>{const f=e.target.files[0];if(!f||!PENDING)return;
+  const rd=new FileReader();rd.onload=()=>{document.querySelectorAll(`[data-av="${CSS.escape(PENDING)}"]`).forEach(el=>el.style.backgroundImage=`url(${rd.result})`);PENDING=null};rd.readAsDataURL(f);e.target.value=''};
+
+// ---------- Anthem: YouTube player that keeps playing across slides ----------
+function embedFor(link){
+  const m=link.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);
+  return m?`https://www.youtube.com/embed/${m[1]}?autoplay=1&loop=1&playlist=${m[1]}&playsinline=1`:null;
+}
+function playAnthem(btn){
+  const src='https://www.youtube-nocookie.com/embed/4bOENN47czc?start=52&autoplay=1&loop=1&playlist=4bOENN47czc&playsinline=1';
+  if(!src){$('st').textContent='Paste a YouTube link in step 1 to hear the anthem';return}
+  $('ifr').src=src;
+  if(btn){btn.textContent='♪ Playing';}
+  $('st').textContent='Anthem is playing. Use the YouTube controls if you want to pause.';
+}
+
+// ---------- Export ----------
+async function shot(i){
+  const prev=cur;show(i);await new Promise(r=>setTimeout(r,700));
+  const c=await html2canvas($('phone'),{scale:3,backgroundColor:'#010101',useCORS:true});
+  show(prev);return c;
+}
+async function dlSlide(i){
+  if(i===undefined)i=cur;
+  const c=await shot(i);const a=document.createElement('a');a.download=`tiktok-wrapped-${i+1}.png`;a.href=c.toDataURL('image/png');a.click();
+}
+$('pngBtn').onclick=()=>dlSlide();
+$('zipBtn').onclick=async()=>{
+  const z=new JSZip();
+  for(let i=0;i<SLIDES.length;i++){$('st').textContent=`Rendering ${i+1}/${SLIDES.length}…`;const c=await shot(i);z.file(`slide-${String(i+1).padStart(2,'0')}.png`,c.toDataURL('image/png').split(',')[1],{base64:true})}
+  const b=await z.generateAsync({type:'blob'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='tiktok-wrapped.zip';a.click();$('st').textContent='';
+};
+
+// ---------- Onboarding ----------
+$('next').onclick=async()=>{
+  const lk=ANTHEM_URL;let oe=null;
+  if(/(youtu\.be\/|youtube\.com)/.test(lk)){try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(lk));if(r.ok)oe=await r.json()}catch(x){}}
+  const n=$('nm').value.trim();if(!n){$('e1').textContent='Please enter a display name.';return}
+  const l=lk;
+  if(!lk){$('e1').textContent='Paste a YouTube link for your anthem.';return}
+  if(!/(youtu\.be\/|youtube\.com)/.test(l)){$('e1').textContent='That does not look like a YouTube link.';return}
+  const typed='';
+  const tT='Ocean';
+  const tA='Jay-Z';
+
+  INFO={name:n,songs:tT+(tA?' - '+tA:''),link:lk,age:$('ag').value,country:$('ct').value.trim()};
+  $('s1').hidden=true;$('s2').hidden=false;$('e1').textContent='';
+};
+const drop=$('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('on')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('on')}));
+drop.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=e=>handleFile(e.target.files[0]);
+async function handleFile(f){
+  if(!f)return;$('e2').textContent='Reading…';
+  try{const B=await parseFile(f);
+    if(!KEYS.reduce((a,k)=>a+B[k].length,0))throw new Error('No dated activity found in this file.');
+    buildUI(compute(B,INFO));
+  }catch(err){$('e2').textContent='Could not read file: '+err.message}
+}
+$('demo').onclick=()=>{
+  if(!INFO.name)INFO={name:'Demo',songs:'Midnight Drive - Demo Artist',link:'',age:'',country:''};
+  buildUI(compute(demo(),INFO));
+};
+window.dlSlide=dlSlide;
+})();
+</script>
+</body>
+</html>
